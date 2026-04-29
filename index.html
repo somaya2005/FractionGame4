@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍕 Fraction Fun! – Grade 4</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFD93D;
+    --orange: #FF6B35;
+    --pink: #FF6B9D;
+    --purple: #A855F7;
+    --blue: #3B82F6;
+    --green: #22C55E;
+    --red: #EF4444;
+    --bg: #FFF9F0;
+    --card: #FFFFFF;
+    --text: #2D1B69;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    padding: 20px;
+    background-image: radial-gradient(circle at 20% 20%, #FFE8CC 0%, transparent 50%),
+                      radial-gradient(circle at 80% 80%, #E8D5FF 0%, transparent 50%);
+  }
+  h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    color: var(--orange);
+    text-align: center;
+    text-shadow: 3px 3px 0 #FFD93D;
+    letter-spacing: -1px;
+  }
+  .subtitle { text-align: center; color: var(--purple); font-size: 1rem; font-weight: 600; margin-bottom: 20px; }
+
+  /* SCORE BAR */
+  .scorebar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 640px;
+    margin: 0 auto 24px;
+    background: var(--card);
+    border-radius: 50px;
+    padding: 10px 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  }
+  .stat { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 1rem; color: var(--text); }
+  .stat span { font-family: 'Baloo 2', cursive; font-size: 1.3rem; }
+  #lives-display { font-size: 1.4rem; letter-spacing: 2px; }
+
+  /* QUESTION CARD */
+  .card {
+    max-width: 640px;
+    margin: 0 auto 20px;
+    background: var(--card);
+    border-radius: 28px;
+    padding: 28px 24px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.10);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #FF6B35, #FFD93D, #A855F7, #3B82F6);
+    border-radius: 28px 28px 0 0;
+  }
+
+  .question-text {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.3rem;
+    color: var(--text);
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+
+  /* PIE / SHAPE VISUAL */
+  .visual-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .shape-group { text-align: center; }
+
+  /* MUTE BUTTON */
+  .mute-btn {
+    position: fixed; top: 14px; right: 16px; z-index: 100;
+    font-size: 1.4rem; background: white; border: none;
+    border-radius: 50%; width: 42px; height: 42px;
+    cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s;
+  }
+  .mute-btn:hover { transform: scale(1.1); }
+
+  /* SVG shapes */
+  svg.fraction-shape { width: 110px; height: 110px; }
+
+  /* ANSWER BUTTONS */
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .ans-btn {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.5rem;
+    padding: 14px 10px;
+    border: 3px solid #E5E7EB;
+    border-radius: 18px;
+    background: white;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 600;
+    position: relative;
+    overflow: hidden;
+  }
+  .ans-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); border-color: var(--purple); }
+  .ans-btn:active { transform: translateY(0); }
+  .ans-btn.correct { background: #DCFCE7; border-color: var(--green); color: #15803D; }
+  .ans-btn.wrong   { background: #FEE2E2; border-color: var(--red);   color: #B91C1C; }
+  .ans-btn:disabled { cursor: default; }
+
+  /* FEEDBACK */
+  .feedback {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.6rem;
+    margin-top: 18px;
+    min-height: 50px;
+    font-weight: 800;
+    transition: all 0.3s;
+  }
+  .feedback.good { color: var(--green); animation: bounce 0.4s; }
+  .feedback.bad  { color: var(--red);   animation: shake 0.4s; }
+
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  @keyframes shake  { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+
+  /* NEXT BUTTON */
+  .next-btn {
+    display: none;
+    margin: 16px auto 0;
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 12px 36px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(135deg, var(--orange), var(--pink));
+    color: white;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 15px rgba(255,107,53,0.4);
+  }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,107,53,0.5); }
+
+  /* PROGRESS BAR */
+  .progress-wrap { max-width: 640px; margin: 0 auto 16px; }
+  .progress-track { height: 10px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+  .progress-fill  { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #FFD93D, #FF6B35); transition: width 0.5s ease; }
+  .progress-label { text-align: right; font-size: 0.8rem; color: #888; margin-top: 4px; font-weight: 600; }
+
+  /* DECORATIVE FLOATERS */
+  .floater { position: fixed; pointer-events: none; font-size: 2rem; animation: float 6s infinite ease-in-out; opacity: 0.25; }
+  @keyframes float { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-20px) rotate(10deg)} }
+
+  /* GAME OVER / WIN SCREEN */
+  #end-screen { display: none; text-align: center; max-width: 500px; margin: 40px auto; }
+  #end-screen h2 { font-family: 'Baloo 2', cursive; font-size: 2.5rem; color: var(--orange); text-shadow: 2px 2px 0 #FFD93D; margin-bottom: 10px; }
+  #end-screen p { font-size: 1.1rem; color: var(--text); margin-bottom: 20px; }
+  #end-screen .big-score { font-family: 'Baloo 2', cursive; font-size: 4rem; color: var(--purple); }
+  .restart-btn {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.3rem;
+    padding: 14px 40px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(135deg, var(--purple), var(--blue));
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(168,85,247,0.4);
+    transition: transform 0.15s;
+    font-weight: 700;
+  }
+  .restart-btn:hover { transform: scale(1.05); }
+
+  /* STARS */
+  .stars { font-size: 2.5rem; margin: 8px 0 16px; }
+
+  /* LEVEL BADGE */
+  .level-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #A855F7, #3B82F6);
+    color: white;
+    font-family: 'Baloo 2', cursive;
+    font-size: 0.9rem;
+    padding: 4px 14px;
+    border-radius: 99px;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+    pointer-events: none;
+    z-index: 999;
+  }
+  @keyframes confettiFall {
+    0%   { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+  }
+</style>
+</head>
+<body>
+
+<button class="mute-btn" id="mute-btn" onclick="toggleMute()" title="Toggle sound">🔊</button>
+
+<!-- Floating decorations -->
+<div class="floater" style="top:5%;left:3%;animation-delay:0s">🍕</div>
+<div class="floater" style="top:15%;right:4%;animation-delay:1s">🎂</div>
+<div class="floater" style="top:50%;left:2%;animation-delay:2s">🍰</div>
+<div class="floater" style="top:70%;right:3%;animation-delay:0.5s">🌟</div>
+<div class="floater" style="bottom:10%;left:5%;animation-delay:3s">🎉</div>
+
+<h1>🍕 Fraction Fun!</h1>
+<p class="subtitle">How much of the food is shaded? Choose the right fraction!</p>
+
+<div id="game-area">
+  <!-- Score bar -->
+  <div class="scorebar">
+    <div class="stat">⭐ Score: <span id="score-val">0</span></div>
+    <div class="stat">❤️ <span id="lives-display">♥♥♥</span></div>
+    <div class="stat">🧩 Q: <span id="q-num">1</span>/10</div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="progress-label" id="progress-label">Question 1 of 10</div>
+  </div>
+
+  <!-- Question card -->
+  <div class="card" id="question-card">
+    <div class="level-badge" id="level-badge">⚡ Level 1</div>
+    <div class="question-text" id="question-text">What fraction is shaded?</div>
+    <div class="visual-area" id="visual-area"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next ➡️</button>
+  </div>
+</div>
+
+<!-- End screen -->
+<div id="end-screen">
+  <div class="stars" id="end-stars"></div>
+  <h2 id="end-title"></h2>
+  <div class="big-score" id="end-score"></div>
+  <p id="end-msg"></p>
+  <button class="restart-btn" onclick="restartGame()">🔄 Play Again!</button>
+</div>
+
+<script>
+// ── Question bank ──────────────────────────────────────────────────────────
+const questions = [
+  { shape:'pizza', parts:2, shaded:1, color:'#FF6B35', emoji:'🍕', label:'Pizza', level:1 },
+  { shape:'bar',   parts:4, shaded:1, color:'#3B82F6', emoji:'🍫', label:'Chocolate Bar', level:1 },
+  { shape:'pizza', parts:3, shaded:2, color:'#A855F7', emoji:'🎂', label:'Cake', level:1 },
+  { shape:'bar',   parts:5, shaded:3, color:'#22C55E', emoji:'🌿', label:'Leaf', level:2 },
+  { shape:'pizza', parts:4, shaded:3, color:'#F59E0B', emoji:'🍊', label:'Orange', level:2 },
+  { shape:'bar',   parts:6, shaded:2, color:'#EC4899', emoji:'🍓', label:'Strawberry Bar', level:2 },
+  { shape:'pizza', parts:6, shaded:1, color:'#06B6D4', emoji:'🫐', label:'Blueberry Pie', level:2 },
+  { shape:'bar',   parts:8, shaded:5, color:'#EF4444', emoji:'🍉', label:'Watermelon', level:3 },
+  { shape:'pizza', parts:8, shaded:3, color:'#8B5CF6', emoji:'🫐', label:'Berry Tart', level:3 },
+  { shape:'bar',   parts:10, shaded:7, color:'#F97316', emoji:'🥕', label:'Carrot Cake', level:3 },
+];
+
+// Shuffle helper
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+
+// Generate wrong answers (unique fractions)
+function getChoices(correct, parts){
+  const set = new Set([correct]);
+  const pool = [];
+  for(let n=1;n<parts;n++){
+    const f = `${n}/${parts}`;
+    if(!set.has(f)){ pool.push(f); set.add(f); }
+  }
+  // add some plausible distractors with different denominators
+  const extras = [`1/2`,`2/3`,`3/4`,`1/4`,`1/3`,`2/4`,`3/5`].filter(f=>!set.has(f));
+  pool.push(...extras);
+  const picked = shuffle(pool).slice(0,3);
+  return shuffle([correct, ...picked]);
+}
+
+// Draw pizza (pie chart style)
+function drawPizza(parts, shaded, color){
+  const cx=55, cy=55, r=50;
+  const angleStep = (2*Math.PI)/parts;
+  let paths='';
+  for(let i=0;i<parts;i++){
+    const a1 = i*angleStep - Math.PI/2;
+    const a2 = (i+1)*angleStep - Math.PI/2;
+    const x1=cx+r*Math.cos(a1), y1=cy+r*Math.sin(a1);
+    const x2=cx+r*Math.cos(a2), y2=cy+r*Math.sin(a2);
+    const fill = i<shaded ? color : '#F3F4F6';
+    const stroke = i<shaded ? '#fff' : '#D1D5DB';
+    const large = (angleStep>Math.PI)?1:0;
+    paths += `<path d="M${cx},${cy} L${x1},${y1} A${r},${r},0,${large},1,${x2},${y2} Z" 
+              fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+  }
+  // Outer circle
+  paths += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="2.5"/>`;
+  return `<svg class="fraction-shape" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">${paths}</svg>`;
+}
+
+// Draw bar
+function drawBar(parts, shaded, color){
+  const W=200, H=60, pad=4;
+  const cellW=(W-pad*(parts+1))/parts;
+  let rects='';
+  for(let i=0;i<parts;i++){
+    const x=pad+(cellW+pad)*i;
+    const fill = i<shaded ? color : '#F3F4F6';
+    const stroke = i<shaded ? '#fff' : '#D1D5DB';
+    rects += `<rect x="${x}" y="${pad}" width="${cellW}" height="${H-pad*2}" rx="6" 
+              fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+  }
+  return `<svg style="width:220px;height:68px" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+}
+
+// ── Game state ─────────────────────────────────────────────────────────────
+let score=0, lives=3, qIndex=0, answered=false, order=[];
+
+function startGame(){
+  score=0; lives=3; qIndex=0; answered=false;
+  order = shuffle(questions);
+  document.getElementById('game-area').style.display='block';
+  document.getElementById('end-screen').style.display='none';
+  updateHUD();
+  showQuestion();
+}
+
+function updateHUD(){
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('lives-display').textContent = '♥'.repeat(lives) + '♡'.repeat(Math.max(0,3-lives));
+  document.getElementById('q-num').textContent = qIndex+1;
+  const pct = (qIndex/order.length)*100;
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-label').textContent = `Question ${qIndex+1} of ${order.length}`;
+}
+
+function showQuestion(){
+  if(qIndex>=order.length || lives<=0){ endGame(); return; }
+  answered=false;
+  const q = order[qIndex];
+  const correct = `${q.shaded}/${q.parts}`;
+
+  // Level badge
+  const lnames=['','⚡ Level 1 – Easy','🔥 Level 2 – Medium','💥 Level 3 – Hard'];
+  document.getElementById('level-badge').textContent = lnames[q.level]||'';
+
+  // Question text
+  document.getElementById('question-text').textContent = `What fraction of the ${q.label} is shaded? ${q.emoji}`;
+
+  // Visual
+  const visual = document.getElementById('visual-area');
+  const svg = q.shape==='pizza' ? drawPizza(q.parts,q.shaded,q.color) : drawBar(q.parts,q.shaded,q.color);
+  visual.innerHTML = `<div class="shape-group">${svg}</div>`;
+
+  // Choices
+  const choices = getChoices(correct, q.parts);
+  const ans = document.getElementById('answers');
+  ans.innerHTML='';
+  choices.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='ans-btn';
+    btn.textContent=c;
+    btn.onclick=()=>{ playClick(); checkAnswer(c,correct,btn); };
+    ans.appendChild(btn);
+  });
+
+  // Clear feedback / next
+  document.getElementById('feedback').textContent='';
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('next-btn').style.display='none';
+  updateHUD();
+}
+
+function checkAnswer(chosen, correct, btn){
+  if(answered) return;
+  answered=true;
+  const fb = document.getElementById('feedback');
+  // Disable all
+  document.querySelectorAll('.ans-btn').forEach(b=>b.disabled=true);
+  // Mark correct answer
+  document.querySelectorAll('.ans-btn').forEach(b=>{
+    if(b.textContent===correct) b.classList.add('correct');
+  });
+
+  if(chosen===correct){
+    score += order[qIndex].level*10;
+    btn.classList.add('correct');
+    fb.textContent = shuffle(['🎉 Awesome!','⭐ Correct!','🌟 Great job!','🥳 Nailed it!','🎊 You got it!'])[0];
+    fb.className='feedback good';
+    playCorrect();
+    spawnConfetti();
+  } else {
+    lives--;
+    btn.classList.add('wrong');
+    fb.textContent = shuffle(['😅 Not quite!','💪 Try again next time!','🤔 Almost!','😬 Oops!'])[0]+` The answer was ${correct}`;
+    fb.className='feedback bad';
+    playWrong();
+  }
+  updateHUD();
+  document.getElementById('next-btn').style.display='block';
+}
+
+function nextQuestion(){
+  playNextQ();
+  qIndex++;
+  if(qIndex>=order.length || lives<=0){ endGame(); return; }
+  showQuestion();
+}
+
+function endGame(){
+  document.getElementById('game-area').style.display='none';
+  const end=document.getElementById('end-screen');
+  end.style.display='block';
+  const pct=Math.round((score/(order.length*30))*100);
+  let stars='⭐⭐⭐', title='🏆 Amazing!', msg='You\'re a fraction superstar!';
+  if(lives<=0){ stars='💔'; title='😅 Game Over!'; msg='No worries — practice makes perfect!'; }
+  else if(pct>=80){ stars='⭐⭐⭐'; title='🏆 Superstar!'; msg='You really know your fractions!'; }
+  else if(pct>=50){ stars='⭐⭐'; title='👍 Well Done!'; msg='Keep practicing to get even better!'; }
+  else { stars='⭐'; title='💡 Keep Going!'; msg='Every fraction master starts somewhere!'; }
+  document.getElementById('end-stars').textContent=stars;
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-score').textContent=score+' pts';
+  document.getElementById('end-msg').textContent=msg;
+  spawnConfetti(lives>0);
+  if(lives>0) setTimeout(playWin, 200);
+  else setTimeout(playGameOver, 200);
+}
+
+function restartGame(){ startGame(); }
+
+// Confetti
+function spawnConfetti(big=false){
+  const colors=['#FF6B35','#FFD93D','#A855F7','#3B82F6','#22C55E','#EC4899'];
+  const count=big?60:15;
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.left=Math.random()*100+'vw';
+    el.style.top='-20px';
+    el.style.background=colors[Math.floor(Math.random()*colors.length)];
+    el.style.transform=`rotate(${Math.random()*360}deg)`;
+    el.style.animationDuration=(2+Math.random()*3)+'s';
+    el.style.animationDelay=(Math.random()*0.5)+'s';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),5000);
+  }
+}
+
+// ── Audio Engine (Web Audio API) ───────────────────────────────────────────
+let audioCtx = null;
+let muted = false;
+
+function getCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function toggleMute(){
+  muted = !muted;
+  document.getElementById('mute-btn').textContent = muted ? '🔇' : '🔊';
+}
+
+function playTone(freq, type, duration, volume=0.3, delay=0){
+  if(muted) return;
+  const ctx = getCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+  gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+  osc.start(ctx.currentTime + delay);
+  osc.stop(ctx.currentTime + delay + duration);
+}
+
+function playCorrect(){
+  // happy ascending chime
+  playTone(523, 'sine', 0.15, 0.3, 0.00);
+  playTone(659, 'sine', 0.15, 0.3, 0.12);
+  playTone(784, 'sine', 0.25, 0.3, 0.24);
+  playTone(1047,'sine', 0.35, 0.28,0.38);
+}
+
+function playWrong(){
+  // buzzer drop
+  playTone(300, 'sawtooth', 0.12, 0.25, 0.00);
+  playTone(220, 'sawtooth', 0.18, 0.25, 0.12);
+  playTone(160, 'sawtooth', 0.25, 0.22, 0.26);
+}
+
+function playClick(){
+  playTone(440, 'sine', 0.06, 0.15, 0);
+}
+
+function playWin(){
+  // victory fanfare
+  const notes = [523,659,784,659,784,1047];
+  notes.forEach((f,i) => playTone(f,'sine',0.2,0.3,i*0.13));
+}
+
+function playGameOver(){
+  playTone(392,'sawtooth',0.2,0.3,0.0);
+  playTone(330,'sawtooth',0.2,0.3,0.2);
+  playTone(262,'sawtooth',0.4,0.3,0.4);
+}
+
+function playNextQ(){
+  playTone(660,'sine',0.08,0.2,0);
+  playTone(880,'sine',0.08,0.2,0.07);
+}
+
+// Start!
+startGame();
+</script>
+</body>
+</html>
